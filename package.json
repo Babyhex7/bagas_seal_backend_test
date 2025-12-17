@@ -1,0 +1,40 @@
+{
+  "name": "bagas_seal_backend_test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend API untuk sistem chatbot dengan AdonisJS v5 dan PostgreSQL",
+  "scripts": {
+    "dev": "node ace serve --watch",
+    "build": "node ace build --production",
+    "start": "node server.js",
+    "test": "node ace test",
+    "migration:run": "node ace migration:run",
+    "migration:rollback": "node ace migration:rollback",
+    "migration:refresh": "node ace migration:refresh"
+  },
+  "devDependencies": {
+    "@adonisjs/assembler": "^5.9.5",
+    "@types/node": "^18.15.0",
+    "@types/proxy-addr": "^2.0.0",
+    "@types/source-map-support": "^0.5.6",
+    "@types/uuid": "^10.0.0",
+    "adonis-preset-ts": "^2.1.0",
+    "pino-pretty": "^9.1.1",
+    "ts-node": "^10.9.2",
+    "typescript": "~4.6",
+    "youch": "^3.2.3",
+    "youch-terminal": "^2.2.0"
+  },
+  "dependencies": {
+    "@adonisjs/core": "^5.9.0",
+    "@adonisjs/lucid": "^18.3.0",
+    "@adonisjs/repl": "^3.1.11",
+    "axios": "^1.6.0",
+    "luxon": "^3.2.1",
+    "pg": "^8.11.0",
+    "proxy-addr": "^2.0.7",
+    "reflect-metadata": "^0.1.13",
+    "source-map-support": "^0.5.21",
+    "uuid": "^9.0.0"
+  }
+}

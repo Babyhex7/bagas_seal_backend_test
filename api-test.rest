@@ -1,0 +1,150 @@
+###
+### Chatbot API - REST Client Test
+### File untuk testing API menggunakan REST Client Extension di VS Code
+### Install extension: humao.rest-client
+###
+
+@baseUrl = http://localhost:3333/api
+@apiKey = seal_test_api_key_2025
+
+###############################################
+# 1. HEALTH CHECK
+###############################################
+
+### Health Check - Test apakah server berjalan
+GET http://localhost:3333
+Content-Type: application/json
+
+###############################################
+# 2. POST QUESTION (Tanpa Auth)
+###############################################
+
+### Kirim pertanyaan ke chatbot
+POST {{baseUrl}}/questions
+Content-Type: application/json
+
+{
+  "question": "ada layanan apa di majadigi?",
+  "additional_context": "",
+  "session_id": "test-session-001"
+}
+
+### Kirim pertanyaan lain
+POST {{baseUrl}}/questions
+Content-Type: application/json
+
+{
+  "question": "Bagaimana cara mengakses layanan Smart Kampung Banyuwangi?",
+  "additional_context": "Saya warga Banyuwangi"
+}
+
+### Test validasi - pertanyaan kosong (harus error)
+POST {{baseUrl}}/questions
+Content-Type: application/json
+
+{
+  "question": ""
+}
+
+### Test validasi - pertanyaan terlalu panjang (harus error)
+POST {{baseUrl}}/questions
+Content-Type: application/json
+
+{
+  "question": "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt in culpa qui officia deserunt mollit anim id est laborum sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium totam rem aperiam eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt neque porro quisquam est qui dolorem ipsum quia dolor sit amet consectetur adipisci velit sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem ut enim ad minima veniam quis nostrum exercitationem ullam corporis suscipit laboriosam nisi ut aliquid ex ea commodi consequatur quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur vel illum qui dolorem eum fugiat quo voluptas nulla pariatur"
+}
+
+###############################################
+# 3. GET CONVERSATIONS (Dengan Auth)
+###############################################
+
+### Get semua conversations (dengan auth)
+GET {{baseUrl}}/conversations
+Authorization: Bearer {{apiKey}}
+
+### Get conversations dengan pagination
+GET {{baseUrl}}/conversations?page=1&limit=5
+Authorization: Bearer {{apiKey}}
+
+### Get conversations dengan search
+GET {{baseUrl}}/conversations?search=layanan
+Authorization: Bearer {{apiKey}}
+
+### Get conversations dengan filter session_id
+GET {{baseUrl}}/conversations?session_id=test-session-001
+Authorization: Bearer {{apiKey}}
+
+### Get conversations dengan filter tanggal
+GET {{baseUrl}}/conversations?date_from=2025-12-01&date_to=2025-12-31
+Authorization: Bearer {{apiKey}}
+
+### Test tanpa auth (harus error 401)
+GET {{baseUrl}}/conversations
+
+### Test dengan API Key salah (harus error 401)
+GET {{baseUrl}}/conversations
+Authorization: Bearer wrong_api_key
+
+### Test dengan X-API-Key header
+GET {{baseUrl}}/conversations
+X-API-Key: {{apiKey}}
+
+###############################################
+# 4. GET CONVERSATION DETAIL (Dengan Auth)
+###############################################
+
+### Get detail conversation by UUID (ganti dengan UUID yang valid)
+GET {{baseUrl}}/conversations/123e4567-e89b-12d3-a456-426614174000
+Authorization: Bearer {{apiKey}}
+
+### Test dengan UUID yang tidak ada (harus error 404)
+GET {{baseUrl}}/conversations/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{apiKey}}
+
+###############################################
+# 5. DELETE CONVERSATION (Dengan Auth)
+###############################################
+
+### Delete conversation by UUID (ganti dengan UUID yang valid)
+DELETE {{baseUrl}}/conversations/123e4567-e89b-12d3-a456-426614174000
+Authorization: Bearer {{apiKey}}
+
+### Test delete tanpa auth (harus error 401)
+DELETE {{baseUrl}}/conversations/123e4567-e89b-12d3-a456-426614174000
+
+###############################################
+# 6. DELETE MESSAGE (Dengan Auth)
+###############################################
+
+### Delete message by UUID (ganti dengan UUID yang valid)
+DELETE {{baseUrl}}/messages/msg-uuid-here
+Authorization: Bearer {{apiKey}}
+
+### Test delete message yang tidak ada (harus error 404)
+DELETE {{baseUrl}}/messages/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{apiKey}}
+
+###############################################
+# WORKFLOW TESTING LENGKAP
+###############################################
+
+### 1. Buat conversation baru
+POST {{baseUrl}}/questions
+Content-Type: application/json
+
+{
+  "question": "Halo, apa itu Majadigi?",
+  "session_id": "workflow-test-001"
+}
+
+### 2. Lihat semua conversations
+GET {{baseUrl}}/conversations
+Authorization: Bearer {{apiKey}}
+
+### 3. Lihat detail conversation (copy UUID dari step 1)
+GET {{baseUrl}}/conversations/[PASTE_UUID_HERE]
+Authorization: Bearer {{apiKey}}
+
+### 4. Hapus conversation (copy UUID dari step 1)
+DELETE {{baseUrl}}/conversations/[PASTE_UUID_HERE]
+Authorization: Bearer {{apiKey}}
